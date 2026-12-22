@@ -24,7 +24,12 @@ function B.NormalizeMovementMode(value)
  return "WALK"
 end
 B.TargetMethods={{"Nearest","Nearest"},{"Random","Random"},{"Planned","Planned Route"},{"Adaptive","Adaptive"}}
-B.TargetMode="Nearest";B.CollectionDelay=0;B.HeightOffset=.5;B.RecoverStuck=true
+B.TargetMode="Nearest";B.CollectionDelay=0;B.TeleportDelay=0;B.HeightOffset=.5;B.RecoverStuck=true
+-- Minimum interval between farming teleport commands; independent of pickup delay.
+function B.TeleportWait(now)
+ if B.MovementMode~="INSTANT" or not B.LastFarmTeleportAt then return 0 end
+ return math.max(0,B.TeleportDelay-(now-B.LastFarmTeleportAt))
+end
 function B.IsAirMode(value) return value=="FLY" or value=="INSTANT" end
 function B.MethodLabel(value)
  for _,entry in ipairs(B.Methods) do if entry[1]==value then return entry[2] end end

@@ -1,6 +1,6 @@
 # Drift
 
-Drift V2.7.3 lives in this dedicated repository. Existing per-account settings are preserved.
+Drift V2.7.4 lives in this dedicated repository. Existing per-account settings are preserved.
 
 ## Public entry point
 

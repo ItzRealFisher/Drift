@@ -1,5 +1,12 @@
 # Changelog
 
+## V2.7.4 — Teleport pacing setting
+
+- Added a persistent Teleport delay setting (0–10 seconds, in 0.5-second steps).
+- The minimum interval applies to farming teleport commands independently of successful coin collection; other movement modes are unchanged.
+- Round, bag, character and avoidance checks remain active during the wait.
+- Existing position checks are unchanged; the delay is not a guarantee against server rejection.
+
 ## V2.7.3 — Simplified farming methods
 
 - The movement dropdown now offers Legit, Smart Walk, Flight and Teleport only.

@@ -11,6 +11,7 @@ local function loadSettings()
  for _,entry in ipairs(B.TargetMethods) do if data.TargetMode==entry[1] then B.TargetMode=entry[1];break end end
  if type(data.FarmWalkSpeed)=="number" then B.FarmWalkSpeed=math.clamp(math.floor(data.FarmWalkSpeed+.5),8,80) end
  if type(data.CollectionDelay)=="number" then B.CollectionDelay=math.clamp(data.CollectionDelay,0,3) end
+ if type(data.TeleportDelay)=="number" then B.TeleportDelay=math.clamp(data.TeleportDelay,0,10) end
  if type(data.SearchRadius)=="number" then C.MaxDistance=math.clamp(data.SearchRadius,20,300) end
  if type(data.HeightOffset)=="number" then B.HeightOffset=math.clamp(data.HeightOffset,-.75,1.5) end
  if type(data.TargetTimeout)=="number" then B.CustomTimeout=math.clamp(data.TargetTimeout,5,60);C.TargetTimeout=B.CustomTimeout;C.FlyTimeout=B.CustomTimeout end
@@ -67,7 +68,7 @@ local function loadSettings()
 end
 local function saveSettings()
  if type(writefile)~="function" then return false end
- local data={MovementMode=B.MovementMode,TargetMode=B.TargetMode,FarmWalkSpeed=B.FarmWalkSpeed,CollectionDelay=B.CollectionDelay,SearchRadius=C.MaxDistance,HeightOffset=B.HeightOffset,TargetTimeout=B.CustomTimeout,FlySpeed=C.FlySpeed,ToggleKey=B.ToggleKey,NoclipKey=B.NoclipKey,PreviewKey=B.PreviewKey,AimKey=B.AimKey,WalkSpeed=B.WalkSpeed,JumpPower=B.JumpPower,CrosshairMode=B.CrosshairMode,CrosshairColor=B.CrosshairColor,CrosshairSize=B.CrosshairSize,CrosshairGap=B.CrosshairGap,CombatFov=B.CombatFov,PreferredMaps=B.PreferredMaps,KnownMaps=knownMapList(),FloatX=B.FloatX,FloatY=B.FloatY,HudX=B.HudX,HudY=B.HudY,HudW=B.HudW,HudH=B.HudH,AvoidRadius=B.AvoidRadius,ProtectedPlayers=B.ProtectedPlayers}
+ local data={MovementMode=B.MovementMode,TargetMode=B.TargetMode,FarmWalkSpeed=B.FarmWalkSpeed,CollectionDelay=B.CollectionDelay,TeleportDelay=B.TeleportDelay,SearchRadius=C.MaxDistance,HeightOffset=B.HeightOffset,TargetTimeout=B.CustomTimeout,FlySpeed=C.FlySpeed,ToggleKey=B.ToggleKey,NoclipKey=B.NoclipKey,PreviewKey=B.PreviewKey,AimKey=B.AimKey,WalkSpeed=B.WalkSpeed,JumpPower=B.JumpPower,CrosshairMode=B.CrosshairMode,CrosshairColor=B.CrosshairColor,CrosshairSize=B.CrosshairSize,CrosshairGap=B.CrosshairGap,CombatFov=B.CombatFov,PreferredMaps=B.PreferredMaps,KnownMaps=knownMapList(),FloatX=B.FloatX,FloatY=B.FloatY,HudX=B.HudX,HudY=B.HudY,HudW=B.HudW,HudH=B.HudH,AvoidRadius=B.AvoidRadius,ProtectedPlayers=B.ProtectedPlayers}
  for _,key in ipairs(settingsKeys) do data[key]=B[key] end
  return pcall(function() writefile(configPath,HttpService:JSONEncode(data)) end)
 end

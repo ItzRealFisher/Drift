@@ -1127,8 +1127,10 @@ local function flyFollow(points,target,s,opt)
    if nextPosition.Y<lowY or nextPosition.Y>highY then
     pauseFlight(("Route exceeded altitude bounds: %.2f"):format(nextPosition.Y));return "HEIGHT_LIMIT"
    end
+   if method=="INSTANT" and B.TeleportWait(now)>0 then halt();return "TELEPORT_COOLDOWN" end
    commanded=nextPosition;expectedY=nextPosition.Y;B.FlightExpectedY=expectedY
    r.CFrame=r.CFrame+(nextPosition-r.Position)
+   if method=="INSTANT" then B.LastFarmTeleportAt=now end
   end
  end
  halt();return "CANCELLED"
@@ -1748,6 +1750,10 @@ end)
      task.wait(.6)
     elseif B.Mode=="COLLECT" and B.NeedsEvade(root) then
      B.RunEscape(root,s)
+    elseif B.Mode=="COLLECT" and B.TeleportWait(os.clock())>0 then
+     if B.Flight or B.Moving or B.Handoff then halt() end
+     B.Status=("Teleport delay: %.1fs"):format(B.TeleportWait(os.clock()))
+     task.wait(math.min(.1,B.TeleportWait(os.clock())))
     elseif B.Mode=="COLLECT" then
      local coin,points,flightRoute=selectCoin(root,B.Coins,s)
      if coin and live(s) and coinOK(coin,B.Coins) and not B.NeedsEvade(root) then

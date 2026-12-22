@@ -45,6 +45,7 @@
   local function always() return true end
   numeric("Farm walk speed",function() return not B.IsAirMode(B.MovementMode) end,function() return B.FarmWalkSpeed or (B.WalkOverride and B.WalkSpeed or 16) end,function(v) B.FarmWalkSpeed=v end,2,8,80)
   numeric("Flight speed",function() return B.IsAirMode(B.MovementMode) and B.MovementMode~="INSTANT" end,function() return C.FlySpeed end,function(v) C.FlySpeed=v end,2,12,60)
+  numeric("Teleport delay (s)",function() return B.MovementMode=="INSTANT" end,function() return B.TeleportDelay end,function(v) B.TeleportDelay=math.floor(v*10+.5)/10 end,.5,0,10)
   numeric("Collection delay (s)",always,function() return B.CollectionDelay end,function(v) B.CollectionDelay=math.floor(v*10+.5)/10 end,.1,0,3)
   numeric("Target search radius",always,function() return C.MaxDistance end,function(v) C.MaxDistance=v end,10,20,300)
   numeric("Target timeout (s)",always,function() return B.CustomTimeout or (B.IsAirMode(B.MovementMode) and C.FlyTimeout or C.TargetTimeout) end,function(v) B.CustomTimeout=v;C.TargetTimeout=v;C.FlyTimeout=v end,5,5,60)
