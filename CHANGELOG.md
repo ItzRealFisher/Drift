@@ -1,5 +1,11 @@
 # Changelog
 
+## V2.7.5 — Target picker UI
+
+- Replaced the permanently cramped player list with a searchable dropdown that uses the Target page while expanded.
+- Friends in the current server appear first and are marked; other players are sorted alphabetically.
+- Friendship checks run asynchronously, and the picker closes after selection. Existing target actions and lifecycle behavior are unchanged.
+
 ## V2.7.4 — Teleport pacing setting
 
 - Added a persistent Teleport delay setting (0–10 seconds, in 0.5-second steps).

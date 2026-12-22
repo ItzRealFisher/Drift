@@ -170,19 +170,22 @@
  do
  local targetPage=pages.Target
  local selectedPlayerId=nil
- local selectionCard=new("Frame",targetPage,{Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(320,40),BackgroundColor3=theme.surface,BorderSizePixel=0})
- round(selectionCard,8);stroke(selectionCard)
- local playerSelect=label(selectionCard,"Choose a player",10,0,300,40,14,theme.white)
+ local pickerOpen=false
+ local friendCache={}
+ local playerSelect=button(targetPage,"+  Choose player",0,0,320,40,theme.surface)
+ stroke(playerSelect);playerSelect.TextXAlignment=Enum.TextXAlignment.Left
+ playerSelect.TextTruncate=Enum.TextTruncate.AtEnd
+ new("UIPadding",playerSelect,{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)})
  local playerTeleport=button(targetPage,"Teleport",329,0,155,40,theme.accentDark);stroke(playerTeleport)
  local loopButton=button(targetPage,"Loop Teleport: OFF",0,48,238,38,theme.surface);stroke(loopButton)
  local spectateButton=button(targetPage,"Spectate: OFF",246,48,238,38,theme.surface);stroke(spectateButton)
  local yeetButton=button(targetPage,"Yeet player",0,94,238,34,theme.surface);stroke(yeetButton)
  local yeetStop=button(targetPage,"Stop yeet",246,94,238,34,theme.surface);stroke(yeetStop)
- local targetSearch=new("TextBox",targetPage,{Position=UDim2.fromOffset(0,136),Size=UDim2.fromOffset(484,32),BackgroundColor3=theme.surface,BorderSizePixel=0,Text="",PlaceholderText="Search username or display name",PlaceholderColor3=theme.muted,TextColor3=theme.white,TextSize=13,Font=Enum.Font.GothamMedium,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left})
+ local targetSearch=new("TextBox",targetPage,{Position=UDim2.fromOffset(0,48),Size=UDim2.fromOffset(484,36),Visible=false,BackgroundColor3=theme.surface,BorderSizePixel=0,Text="",PlaceholderText="Search username or display name",PlaceholderColor3=theme.muted,TextColor3=theme.white,TextSize=13,Font=Enum.Font.GothamMedium,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left})
  round(targetSearch,8);stroke(targetSearch)
  new("UIPadding",targetSearch,{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)})
- local playerTpStatus=label(targetPage,"Select a player",4,172,475,23,12,theme.muted)
- local targets=new("ScrollingFrame",targetPage,{Position=UDim2.fromOffset(0,199),Size=UDim2.fromOffset(484,106),CanvasSize=UDim2.fromOffset(0,0),ScrollBarThickness=4,BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection=Enum.ScrollingDirection.Y})
+ local playerTpStatus=label(targetPage,"Select a player",4,136,475,36,12,theme.muted)
+ local targets=new("ScrollingFrame",targetPage,{Position=UDim2.fromOffset(0,92),Size=UDim2.fromOffset(484,213),CanvasSize=UDim2.fromOffset(0,0),Visible=false,Active=true,ScrollingEnabled=true,ClipsDescendants=true,ScrollBarThickness=5,BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection=Enum.ScrollingDirection.Y})
  local cameraSaved=nil
  local function refreshTargetButtons()
   loopButton.Text=B.LoopTarget and "Loop Teleport: ON" or "Loop Teleport: OFF"
@@ -285,12 +288,26 @@
  local function updatePlayerSelection()
   local other=selectedPlayerId and Players:GetPlayerByUserId(selectedPlayerId)
   if not other then selectedPlayerId=nil end
-  playerSelect.Text=other and (other.DisplayName.."  (@"..other.Name..")") or "Choose player"
+  playerSelect.Text=(pickerOpen and "−  " or "+  ")..(other and (other.DisplayName.."  (@"..other.Name..")") or "Choose player")
   playerSelect.TextTruncate=Enum.TextTruncate.AtEnd
   playerTeleport.BackgroundColor3=other and theme.accentDark or theme.surface
   refreshTargetButtons()
  end
+ local function setPickerOpen(open)
+  pickerOpen=open
+  playerSelect.Size=UDim2.fromOffset(open and 484 or 320,40)
+  targetSearch.Visible=open;targets.Visible=open
+  for _,control in ipairs({playerTeleport,loopButton,spectateButton,yeetButton,yeetStop,playerTpStatus}) do control.Visible=not open end
+  updatePlayerSelection()
+ end
+ local function friendFirst(a,b)
+  local af=friendCache[a.UserId]==true
+  local bf=friendCache[b.UserId]==true
+  if af~=bf then return af end
+  return a.Name:lower()<b.Name:lower()
+ end
  local function renderPlayerList(excludeId)
+  if not B.Alive or not pickerOpen then return end
   local scroll=targets.CanvasPosition
   targets:ClearAllChildren()
   local list={}
@@ -298,27 +315,63 @@
   for _,other in ipairs(Players:GetPlayers()) do
    if other~=P and other.UserId~=excludeId and (query=="" or other.Name:lower():find(query,1,true) or other.DisplayName:lower():find(query,1,true)) then table.insert(list,other) end
   end
-  table.sort(list,function(a,b) return a.Name:lower()<b.Name:lower() end)
+  table.sort(list,friendFirst)
   for i,other in ipairs(list) do
    local id=other.UserId
-   local row=button(targets,other.DisplayName.."  (@"..other.Name..")",0,(i-1)*42,474,37,id==selectedPlayerId and theme.accentDark or theme.surface)
+   local prefix=friendCache[id]==true and "Friend · " or ""
+   local row=button(targets,prefix..other.DisplayName.."  (@"..other.Name..")",0,(i-1)*42,474,37,id==selectedPlayerId and theme.accentDark or theme.surface)
    row.TextXAlignment=Enum.TextXAlignment.Left;row.TextTruncate=Enum.TextTruncate.AtEnd
    new("UIPadding",row,{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)})
    row.MouseButton1Click:Connect(function()
-    if not B.Alive then return end
+    if not B.Alive or other.Parent~=Players then return end
     if selectedPlayerId~=id then stopTarget() end
-    selectedPlayerId=id;updatePlayerSelection()
-    playerTpStatus.Text="Target selected"
-    renderPlayerList()
+    selectedPlayerId=id;playerTpStatus.Text="Target selected"
+    setPickerOpen(false)
    end)
   end
   if #list==0 then label(targets,query=="" and "No other players in this server" or "No matching players",8,0,460,35,13,theme.muted) end
   targets.CanvasSize=UDim2.fromOffset(0,math.max(35,#list*42))
   targets.CanvasPosition=Vector2.new(0,math.clamp(scroll.Y,0,math.max(0,targets.CanvasSize.Y.Offset-targets.AbsoluteSize.Y)))
  end
+ local friendRefreshRunning,friendRefreshAgain=false,false
+ local function refreshFriends()
+  if friendRefreshRunning then friendRefreshAgain=true;return end
+  friendRefreshRunning=true
+  task.defer(function()
+   repeat
+    friendRefreshAgain=false
+    local result={}
+    -- Friendship queries yield; keep search and selection responsive.
+    local ok,found=pcall(function() return P:GetFriendsInServerAsync() end)
+    if ok and type(found)=="table" then
+     for _,other in ipairs(found) do if other.Parent==Players then result[other.UserId]=true end end
+    else
+     for _,other in ipairs(Players:GetPlayers()) do
+      if not B.Alive then break end
+      if other~=P then
+       local success,isFriend=pcall(function() return P:IsFriendsWithAsync(other.UserId) end)
+       if not success then success,isFriend=pcall(function() return P:IsFriendsWith(other.UserId) end) end
+       if success and isFriend and other.Parent==Players then result[other.UserId]=true end
+      end
+     end
+    end
+    if B.Alive then friendCache=result;renderPlayerList() end
+   until not B.Alive or not friendRefreshAgain
+   friendRefreshRunning=false
+  end)
+ end
+ connect(playerSelect.MouseButton1Click,function()
+  if not B.Alive then return end
+  setPickerOpen(not pickerOpen)
+  if pickerOpen then
+   targets.CanvasPosition=Vector2.zero;targetSearch.Text=""
+   renderPlayerList();refreshFriends()
+  end
+ end)
  connect(targetSearch:GetPropertyChangedSignal("Text"),function() targets.CanvasPosition=Vector2.zero;renderPlayerList() end)
- connect(Players.PlayerAdded,function() renderPlayerList() end)
+ connect(Players.PlayerAdded,function() if pickerOpen then renderPlayerList();refreshFriends() end end)
  connect(Players.PlayerRemoving,function(other)
+  friendCache[other.UserId]=nil
   if selectedPlayerId==other.UserId then
    stopTarget();selectedPlayerId=nil;updatePlayerSelection();playerTpStatus.Text="Selected player left"
   end
@@ -393,7 +446,7 @@
    task.wait(.25)
   end
  end)
- updatePlayerSelection();renderPlayerList()
+ setPickerOpen(false)
  end -- Target tab
  local player=new("ScrollingFrame",pages.Player,{Size=UDim2.fromScale(1,1),CanvasSize=UDim2.fromOffset(0,490),ScrollBarThickness=4,BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection=Enum.ScrollingDirection.Y})
  setting(player,0,"Anti-AFK","AntiAFK")

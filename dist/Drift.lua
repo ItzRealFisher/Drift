@@ -1,4 +1,4 @@
--- Drift V2.7.4 | Christmas SnowToken detector | Target search and Fisher Yeet integration
+-- Drift V2.7.5 | Christmas SnowToken detector | Target search and Fisher Yeet integration
 -- Full standalone replacement. Starts OFF.
 -- Only run in the official MM2 main place, including its private servers.
 -- Only the MM2 adapter is registered in this release.
@@ -28,7 +28,7 @@ local PG=P:WaitForChild("PlayerGui")
 local C={FlingHorizontalLimit=52,FlingUpwardLimit=78,FlingAngularLimit=18,FlySpeed=36,FlyTimeout=15,FlyStallSeconds=1.35,FlyProgress=.55,FlyArrivalRadius=.65,FlyArrivalWait=.65,FlyAltitudeTolerance=1.25,FlyRouteMargin=1.5,CollectRadius=1.1,RetargetRadius=24,RetargetInterval=.10,RetargetCooldown=.35,WaypointRadius=1.2,SteerRate=22,StuckSeconds=2.6,MoveThreshold=.65,RecoverySeconds=2.4,RecoveryJumpLimit=2,JumpCooldown=.95,TargetTimeout=30,SurvivalTimeout=20,PathInterval=.25,PathComputeTimeout=3,PickupWait=.65,FailedCoinTTL=20,FailedPointTTL=20,MaxAttempts=5,MaxDistance=165,ScanRadius=75,ScanSpacing=14,ScanLimit=110,DangerRadius=14,KnifeRadius=45,ThreatClearance=28,EvadeRadius=28,EvadeExitRadius=35,MapGrace=2.5}
 local B={Alive=true,Enabled=false,AutoVote=false,MultiVote=false,PreferredMaps="",KnownMaps={},MapCatalogRevision=0,VoteBusy=false,VoteStatus="Waiting for voting",VoteOptions={},MovementMode="WALK",Flight=nil,ShowPath=true,GunESP=false,AutoGrabGun=false,RoleESP=false,ShowNames=true,ShowHighlights=true,AvoidMurderer=true,StartupSafety=true,AvoidWhitelist=true,ProtectedPlayers={},AvoidRadius=18,AutoResetFull=false,AutoResetEnd=false,ResetTimerStatus="Timer not detected",EquipFull=true,LowPerformance=false,ManualNoclip=false,NoclipKey="E",PreviewKey="X",WalkOverride=false,JumpOverride=false,WalkSpeed=16,JumpPower=50,AimEnabled=false,AimKey="Q",AimStatus="Ready",CrosshairEnabled=false,CrosshairMode="Center",CrosshairColor="White",CrosshairSize=8,CrosshairGap=4,FovOverride=false,CombatFov=70,ToggleKey="RightShift",FloatX=.95,FloatY=.5,HudEnabled=true,HudX=.78,HudY=.06,HudW=248,HudH=205,AntiAFK=true,AntiFling=true,LastFlingLog=-math.huge,AfkPulses=0,AfkLastAttempt=-math.huge,AfkError=nil,Mode="IDLE",Status="Ready",Serial=0,Map=nil,Coins=nil,Round=false,MissingAt=nil,Full=false,Count=nil,BagInfo="Unknown",BadCoins={},BadPoints={},Points={},Scanned=nil,Scanning=false,ScanSerial=0,LastPath=0,PathBusy=false,Desired=Vector3.zero,Moving=false,LastDangerCheck=0,Danger=nil,LastDangerChange=0,Logs={},Connections={},Stats={Routes=0,Rejected=0,Reached=0,Lost=0,Stuck=0,Repath=0,Survival=0,Resets=0},Gui=nil,Visuals=nil}
 G.DriftFarm=B;G.FisherCandyFarm=B
-local fname="Drift/Movement_V274_"..os.time()..".txt"
+local fname="Drift/Movement_V275_"..os.time()..".txt"
 if type(makefolder)=="function" then pcall(function() if type(isfolder)~="function" or not isfolder("Drift") then makefolder("Drift") end end) end
 -- Per-account preferences. Collection always starts disabled.
 local HttpService=game:GetService("HttpService")
@@ -146,7 +146,7 @@ local function log(tag,info)
  local s=("[%.2f] %s %s"):format(os.clock(),tag,tostring(info or ""))
  table.insert(B.Logs,s)
  if #B.Logs>6000 then table.remove(B.Logs,1) end
- if tag=="ERROR" or tag=="MODE_CHANGE" or tag=="BAG_FULL" or tag=="AFK_PULSE" or tag=="AFK_ERROR" or tag=="STARTUP_STATE" then print("[Drift V2.7.4]",s) end
+ if tag=="ERROR" or tag=="MODE_CHANGE" or tag=="BAG_FULL" or tag=="AFK_PULSE" or tag=="AFK_ERROR" or tag=="STARTUP_STATE" then print("[Drift V2.7.5]",s) end
 end
 local function save()
  if type(writefile)=="function" then pcall(function() writefile(fname,table.concat(B.Logs,"\n")) end) end
@@ -407,7 +407,7 @@ local function halt()
 end
 -- The working test used BindToRenderStep AFTER the default character controller.
 -- All steering commands are applied here; navigation only updates B.Desired.
-local bindName="DriftSteerV274"
+local bindName="DriftSteerV275"
 RS:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,function()
  if not B.Alive then return end
  if B.Handoff and (os.clock()>B.Handoff.Expires or B.Serial~=B.Handoff.Serial or not B.Enabled) then halt() end
@@ -426,7 +426,7 @@ local function mode(name,why)
  if B.Mode==name then return end
  B.Serial+=1;halt();B.Mode=name;log("MODE_CHANGE",name.." "..tostring(why))
 end
-local visuals=Instance.new("Folder");visuals.Name="DriftV274Visuals";visuals.Parent=WS;B.Visuals=visuals
+local visuals=Instance.new("Folder");visuals.Name="DriftV275Visuals";visuals.Parent=WS;B.Visuals=visuals
 local function clearVisual() visuals:ClearAllChildren() end
 local function draw(points,survival)
  clearVisual();if not B.ShowPath or B.LowPerformance then return end
@@ -2449,7 +2449,7 @@ end))
 -- One-shot camera alignment uses normal Tool activation only.
 -- No persistent camera lock, remote interception or through-wall firing.
 do
- local shotBind="DriftVisibleShotV274"
+ local shotBind="DriftVisibleShotV275"
  local function status(message)
   B.AimStatus=message
   log("VISIBLE_SHOT",message)
@@ -2557,7 +2557,7 @@ local function buildGUI()
    AutoButtonColor=false,BackgroundColor3=color or theme.surface,BorderSizePixel=0,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h)})
   round(b,8);return b
  end
- local gui=new("ScreenGui",nil,{Name="DriftV274",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=1000000,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+ local gui=new("ScreenGui",nil,{Name="DriftV275",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=1000000,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
  -- Prefer the executor's overlay layer; ordinary PlayerGui remains a fallback.
  local parent
  if type(gethui)=="function" then
@@ -2583,7 +2583,7 @@ local function buildGUI()
  emblem.TextXAlignment=Enum.TextXAlignment.Center
  local logo=label(sidebar,"DRIFT",12,54,136,31,24,theme.white,Enum.Font.GothamBlack)
  logo.TextXAlignment=Enum.TextXAlignment.Center
- label(sidebar,"v2.7.4",20,405,125,22,12,theme.muted)
+ label(sidebar,"v2.7.5",20,405,125,22,12,theme.muted)
  local main=new("Frame",panel,{Position=UDim2.fromOffset(160,0),Size=UDim2.fromOffset(520,440),BackgroundTransparency=1})
  local title=label(main,"Farm",20,14,160,42,27,theme.white,Enum.Font.GothamBold)
  title.Active=true;logo.Active=true;emblem.Active=true
@@ -2807,19 +2807,22 @@ local function buildGUI()
  do
  local targetPage=pages.Target
  local selectedPlayerId=nil
- local selectionCard=new("Frame",targetPage,{Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(320,40),BackgroundColor3=theme.surface,BorderSizePixel=0})
- round(selectionCard,8);stroke(selectionCard)
- local playerSelect=label(selectionCard,"Choose a player",10,0,300,40,14,theme.white)
+ local pickerOpen=false
+ local friendCache={}
+ local playerSelect=button(targetPage,"+  Choose player",0,0,320,40,theme.surface)
+ stroke(playerSelect);playerSelect.TextXAlignment=Enum.TextXAlignment.Left
+ playerSelect.TextTruncate=Enum.TextTruncate.AtEnd
+ new("UIPadding",playerSelect,{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)})
  local playerTeleport=button(targetPage,"Teleport",329,0,155,40,theme.accentDark);stroke(playerTeleport)
  local loopButton=button(targetPage,"Loop Teleport: OFF",0,48,238,38,theme.surface);stroke(loopButton)
  local spectateButton=button(targetPage,"Spectate: OFF",246,48,238,38,theme.surface);stroke(spectateButton)
  local yeetButton=button(targetPage,"Yeet player",0,94,238,34,theme.surface);stroke(yeetButton)
  local yeetStop=button(targetPage,"Stop yeet",246,94,238,34,theme.surface);stroke(yeetStop)
- local targetSearch=new("TextBox",targetPage,{Position=UDim2.fromOffset(0,136),Size=UDim2.fromOffset(484,32),BackgroundColor3=theme.surface,BorderSizePixel=0,Text="",PlaceholderText="Search username or display name",PlaceholderColor3=theme.muted,TextColor3=theme.white,TextSize=13,Font=Enum.Font.GothamMedium,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left})
+ local targetSearch=new("TextBox",targetPage,{Position=UDim2.fromOffset(0,48),Size=UDim2.fromOffset(484,36),Visible=false,BackgroundColor3=theme.surface,BorderSizePixel=0,Text="",PlaceholderText="Search username or display name",PlaceholderColor3=theme.muted,TextColor3=theme.white,TextSize=13,Font=Enum.Font.GothamMedium,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left})
  round(targetSearch,8);stroke(targetSearch)
  new("UIPadding",targetSearch,{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)})
- local playerTpStatus=label(targetPage,"Select a player",4,172,475,23,12,theme.muted)
- local targets=new("ScrollingFrame",targetPage,{Position=UDim2.fromOffset(0,199),Size=UDim2.fromOffset(484,106),CanvasSize=UDim2.fromOffset(0,0),ScrollBarThickness=4,BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection=Enum.ScrollingDirection.Y})
+ local playerTpStatus=label(targetPage,"Select a player",4,136,475,36,12,theme.muted)
+ local targets=new("ScrollingFrame",targetPage,{Position=UDim2.fromOffset(0,92),Size=UDim2.fromOffset(484,213),CanvasSize=UDim2.fromOffset(0,0),Visible=false,Active=true,ScrollingEnabled=true,ClipsDescendants=true,ScrollBarThickness=5,BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection=Enum.ScrollingDirection.Y})
  local cameraSaved=nil
  local function refreshTargetButtons()
   loopButton.Text=B.LoopTarget and "Loop Teleport: ON" or "Loop Teleport: OFF"
@@ -2922,12 +2925,26 @@ local function buildGUI()
  local function updatePlayerSelection()
   local other=selectedPlayerId and Players:GetPlayerByUserId(selectedPlayerId)
   if not other then selectedPlayerId=nil end
-  playerSelect.Text=other and (other.DisplayName.."  (@"..other.Name..")") or "Choose player"
+  playerSelect.Text=(pickerOpen and "−  " or "+  ")..(other and (other.DisplayName.."  (@"..other.Name..")") or "Choose player")
   playerSelect.TextTruncate=Enum.TextTruncate.AtEnd
   playerTeleport.BackgroundColor3=other and theme.accentDark or theme.surface
   refreshTargetButtons()
  end
+ local function setPickerOpen(open)
+  pickerOpen=open
+  playerSelect.Size=UDim2.fromOffset(open and 484 or 320,40)
+  targetSearch.Visible=open;targets.Visible=open
+  for _,control in ipairs({playerTeleport,loopButton,spectateButton,yeetButton,yeetStop,playerTpStatus}) do control.Visible=not open end
+  updatePlayerSelection()
+ end
+ local function friendFirst(a,b)
+  local af=friendCache[a.UserId]==true
+  local bf=friendCache[b.UserId]==true
+  if af~=bf then return af end
+  return a.Name:lower()<b.Name:lower()
+ end
  local function renderPlayerList(excludeId)
+  if not B.Alive or not pickerOpen then return end
   local scroll=targets.CanvasPosition
   targets:ClearAllChildren()
   local list={}
@@ -2935,27 +2952,63 @@ local function buildGUI()
   for _,other in ipairs(Players:GetPlayers()) do
    if other~=P and other.UserId~=excludeId and (query=="" or other.Name:lower():find(query,1,true) or other.DisplayName:lower():find(query,1,true)) then table.insert(list,other) end
   end
-  table.sort(list,function(a,b) return a.Name:lower()<b.Name:lower() end)
+  table.sort(list,friendFirst)
   for i,other in ipairs(list) do
    local id=other.UserId
-   local row=button(targets,other.DisplayName.."  (@"..other.Name..")",0,(i-1)*42,474,37,id==selectedPlayerId and theme.accentDark or theme.surface)
+   local prefix=friendCache[id]==true and "Friend · " or ""
+   local row=button(targets,prefix..other.DisplayName.."  (@"..other.Name..")",0,(i-1)*42,474,37,id==selectedPlayerId and theme.accentDark or theme.surface)
    row.TextXAlignment=Enum.TextXAlignment.Left;row.TextTruncate=Enum.TextTruncate.AtEnd
    new("UIPadding",row,{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)})
    row.MouseButton1Click:Connect(function()
-    if not B.Alive then return end
+    if not B.Alive or other.Parent~=Players then return end
     if selectedPlayerId~=id then stopTarget() end
-    selectedPlayerId=id;updatePlayerSelection()
-    playerTpStatus.Text="Target selected"
-    renderPlayerList()
+    selectedPlayerId=id;playerTpStatus.Text="Target selected"
+    setPickerOpen(false)
    end)
   end
   if #list==0 then label(targets,query=="" and "No other players in this server" or "No matching players",8,0,460,35,13,theme.muted) end
   targets.CanvasSize=UDim2.fromOffset(0,math.max(35,#list*42))
   targets.CanvasPosition=Vector2.new(0,math.clamp(scroll.Y,0,math.max(0,targets.CanvasSize.Y.Offset-targets.AbsoluteSize.Y)))
  end
+ local friendRefreshRunning,friendRefreshAgain=false,false
+ local function refreshFriends()
+  if friendRefreshRunning then friendRefreshAgain=true;return end
+  friendRefreshRunning=true
+  task.defer(function()
+   repeat
+    friendRefreshAgain=false
+    local result={}
+    -- Friendship queries yield; keep search and selection responsive.
+    local ok,found=pcall(function() return P:GetFriendsInServerAsync() end)
+    if ok and type(found)=="table" then
+     for _,other in ipairs(found) do if other.Parent==Players then result[other.UserId]=true end end
+    else
+     for _,other in ipairs(Players:GetPlayers()) do
+      if not B.Alive then break end
+      if other~=P then
+       local success,isFriend=pcall(function() return P:IsFriendsWithAsync(other.UserId) end)
+       if not success then success,isFriend=pcall(function() return P:IsFriendsWith(other.UserId) end) end
+       if success and isFriend and other.Parent==Players then result[other.UserId]=true end
+      end
+     end
+    end
+    if B.Alive then friendCache=result;renderPlayerList() end
+   until not B.Alive or not friendRefreshAgain
+   friendRefreshRunning=false
+  end)
+ end
+ connect(playerSelect.MouseButton1Click,function()
+  if not B.Alive then return end
+  setPickerOpen(not pickerOpen)
+  if pickerOpen then
+   targets.CanvasPosition=Vector2.zero;targetSearch.Text=""
+   renderPlayerList();refreshFriends()
+  end
+ end)
  connect(targetSearch:GetPropertyChangedSignal("Text"),function() targets.CanvasPosition=Vector2.zero;renderPlayerList() end)
- connect(Players.PlayerAdded,function() renderPlayerList() end)
+ connect(Players.PlayerAdded,function() if pickerOpen then renderPlayerList();refreshFriends() end end)
  connect(Players.PlayerRemoving,function(other)
+  friendCache[other.UserId]=nil
   if selectedPlayerId==other.UserId then
    stopTarget();selectedPlayerId=nil;updatePlayerSelection();playerTpStatus.Text="Selected player left"
   end
@@ -3030,7 +3083,7 @@ local function buildGUI()
    task.wait(.25)
   end
  end)
- updatePlayerSelection();renderPlayerList()
+ setPickerOpen(false)
  end -- Target tab
  local player=new("ScrollingFrame",pages.Player,{Size=UDim2.fromScale(1,1),CanvasSize=UDim2.fromOffset(0,490),ScrollBarThickness=4,BackgroundTransparency=1,BorderSizePixel=0,ScrollingDirection=Enum.ScrollingDirection.Y})
  setting(player,0,"Anti-AFK","AntiAFK")
@@ -3314,7 +3367,7 @@ local function buildGUI()
   end
   local header=hudText(hud,"Header","≈ DRIFT",.055,.025,.59,.13,Enum.TextXAlignment.Left,theme.accent,20)
   header.Font=Enum.Font.GothamBold;header.Active=true
-  hudText(hud,"Version","v2.7.4",.65,.025,.29,.13,Enum.TextXAlignment.Right,theme.muted,12)
+  hudText(hud,"Version","v2.7.5",.65,.025,.29,.13,Enum.TextXAlignment.Right,theme.muted,12)
   new("Frame",hud,{Position=UDim2.fromScale(.05,.17),Size=UDim2.new(.90,0,0,1),BackgroundColor3=theme.line,BorderSizePixel=0,ZIndex=31})
   local values={}
   for i,name in ipairs({"Noclip","Auto Farm","Aim Assist","Anti-Fling","Players"}) do
@@ -3524,7 +3577,7 @@ function B:Destroy()
  self.Serial+=1;self.ScanSerial+=1;setManualNoclip(false);halt();restoreCharacterCollisions();restorePlayerOverrides()
  pcall(function() RS:UnbindFromRenderStep(bindName) end)
  for _,c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
- log("SHUTDOWN","V2.7.4 stopped");save();saveSettings()
+ log("SHUTDOWN","V2.7.5 stopped");save();saveSettings()
  clearRoleESP();clearGunESP()
  if self.Visuals then self.Visuals:Destroy() end
  if self.HudGui then self.HudGui:Destroy() end
@@ -3532,6 +3585,6 @@ function B:Destroy()
  if G.DriftFarm==self then G.DriftFarm=nil end
  if G.FisherCandyFarm==self then G.FisherCandyFarm=nil end
 end
-log("BOT_START","V2.7.4 ready; starts OFF; steering priority Character+1")
-print("[Drift V2.7.4] Ready; enable AUTO COLLECT in the GUI")
-print("[Drift V2.7.4] Log:",fname)
+log("BOT_START","V2.7.5 ready; starts OFF; steering priority Character+1")
+print("[Drift V2.7.5] Ready; enable AUTO COLLECT in the GUI")
+print("[Drift V2.7.5] Log:",fname)
