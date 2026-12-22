@@ -7,8 +7,7 @@ local function loadSettings()
  end)
  if not ok or type(data)~="table" then return end
  for _,key in ipairs(settingsKeys) do if type(data[key])=="boolean" then B[key]=data[key] end end
- for _,entry in ipairs(B.Methods) do if data.MovementMode==entry[1] then B.MovementMode=entry[1];break end end
- if data.MovementMode=="TELEPORT" then B.MovementMode="FLY" end
+ B.MovementMode=B.NormalizeMovementMode(data.MovementMode)
  for _,entry in ipairs(B.TargetMethods) do if data.TargetMode==entry[1] then B.TargetMode=entry[1];break end end
  if type(data.FarmWalkSpeed)=="number" then B.FarmWalkSpeed=math.clamp(math.floor(data.FarmWalkSpeed+.5),8,80) end
  if type(data.CollectionDelay)=="number" then B.CollectionDelay=math.clamp(data.CollectionDelay,0,3) end

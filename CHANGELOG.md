@@ -1,5 +1,12 @@
 # Changelog
 
+## V2.7.3 — Simplified farming methods
+
+- The movement dropdown now offers Legit, Smart Walk, Flight and Teleport only.
+- Existing saved selections for these methods are unchanged; retired air modes migrate to Flight and Hybrid migrates to Smart Walk.
+- Removed the Floating-only height control from the visible settings; existing profile implementations are retained internally.
+- No changes to movement speeds, teleport behavior, targeting or avoidance logic.
+
 ## V2.7.2 — Avoidance movement fix
 
 - Keep air-mode murderer avoidance on the flight controller, including multi-waypoint escapes and countdown avoidance.

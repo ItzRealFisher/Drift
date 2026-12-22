@@ -16,10 +16,16 @@ local function knownMapList()
 end
 -- Farming method registry. Persist stable IDs; the legacy TELEPORT value remains
 -- an alias for the previous Flight preference, not the newly selectable mode.
-B.Methods={{"WALK","Legit"},{"SMART","Smart Walk"},{"FLY","Flight"},{"TWEEN","Tween"},{"GLIDE","Glide"},{"INSTANT","Teleport"},{"FLOAT","Floating"},{"HYBRID","Hybrid"},{"CURVE","Curved"}}
+B.Methods={{"WALK","Legit"},{"SMART","Smart Walk"},{"FLY","Flight"},{"INSTANT","Teleport"}}
+function B.NormalizeMovementMode(value)
+ for _,entry in ipairs(B.Methods) do if entry[1]==value then return value end end
+ if value=="TWEEN" or value=="GLIDE" or value=="FLOAT" or value=="CURVE" or value=="TELEPORT" then return "FLY" end
+ if value=="HYBRID" then return "SMART" end
+ return "WALK"
+end
 B.TargetMethods={{"Nearest","Nearest"},{"Random","Random"},{"Planned","Planned Route"},{"Adaptive","Adaptive"}}
 B.TargetMode="Nearest";B.CollectionDelay=0;B.HeightOffset=.5;B.RecoverStuck=true
-function B.IsAirMode(value) return value~="WALK" and value~="SMART" end
+function B.IsAirMode(value) return value=="FLY" or value=="INSTANT" end
 function B.MethodLabel(value)
  for _,entry in ipairs(B.Methods) do if entry[1]==value then return entry[2] end end
  return "Legit"

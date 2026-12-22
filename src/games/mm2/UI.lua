@@ -1,4 +1,5 @@
  local function changeMovement(value)
+  value=B.NormalizeMovementMode(value)
   if B.MovementMode==value then return end
   if B.StopYeet then B.StopYeet("Yeet stopped for movement change",true) end
   B.Serial+=1;halt();clearVisual();if B.ClearStartupSafety then B.ClearStartupSafety() end;B.FlightExpectedY=nil;B.FlightRecoveryUntil=nil;B.LastFlightClearance=nil;B.FlightNoRouteReason=nil;B.PriorityCoin=nil;B.BadCoins={};B.LastSwitch=0
@@ -42,11 +43,10 @@
    table.insert(rows,{Row=row,Visible=visible,Refresh=function() val.Text=("%.2f"):format(get()):gsub("%.?0+$","") end})
   end
   local function always() return true end
-  numeric("Farm walk speed",function() return not B.IsAirMode(B.MovementMode) or B.MovementMode=="HYBRID" end,function() return B.FarmWalkSpeed or (B.WalkOverride and B.WalkSpeed or 16) end,function(v) B.FarmWalkSpeed=v end,2,8,80)
+  numeric("Farm walk speed",function() return not B.IsAirMode(B.MovementMode) end,function() return B.FarmWalkSpeed or (B.WalkOverride and B.WalkSpeed or 16) end,function(v) B.FarmWalkSpeed=v end,2,8,80)
   numeric("Flight speed",function() return B.IsAirMode(B.MovementMode) and B.MovementMode~="INSTANT" end,function() return C.FlySpeed end,function(v) C.FlySpeed=v end,2,12,60)
   numeric("Collection delay (s)",always,function() return B.CollectionDelay end,function(v) B.CollectionDelay=math.floor(v*10+.5)/10 end,.1,0,3)
   numeric("Target search radius",always,function() return C.MaxDistance end,function(v) C.MaxDistance=v end,10,20,300)
-  numeric("Height offset",function() return B.MovementMode=="FLOAT" end,function() return B.HeightOffset end,function(v) B.HeightOffset=v end,.25,-.75,1.5)
   numeric("Target timeout (s)",always,function() return B.CustomTimeout or (B.IsAirMode(B.MovementMode) and C.FlyTimeout or C.TargetTimeout) end,function(v) B.CustomTimeout=v;C.TargetTimeout=v;C.FlyTimeout=v end,5,5,60)
   local recovery=setting(controls,0,"Stuck Recovery","RecoverStuck")
   table.insert(rows,{Row=recovery,Visible=function() return B.MovementMode~="INSTANT" end})
