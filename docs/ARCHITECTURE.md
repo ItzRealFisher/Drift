@@ -1,73 +1,28 @@
 # Drift architecture
 
-Status: proposed migration. The existing FisherScripts/Drift.lua remains the working source until the active V2.7.0 update is complete.
+## V2.7.1 migration status
 
-## Goals
+The standalone release is assembled from ordered source fragments. The pre-existing application used shared lexical locals; the initial extraction deliberately preserves those bindings instead of attempting a risky conversion into separately required runtime modules.
 
-- Maintain one shared interface and configuration system.
-- Isolate game-specific code from shared infrastructure.
-- Support additional games without rewriting the core.
-- Preserve settings, feature defaults, and lifecycle cleanup.
-- Keep a single compiled entry point for releases.
+`src/main.lua` declares the top-level include order. `src/ui/Window.lua` includes the theme, components, game UI and status HUD inside the existing window function. `scripts/build.py` expands those explicit include directives, substitutes the version from `src/core/Version.lua` and writes `dist/Drift.lua`. The generated file makes no additional module downloads.
 
-## Proposed layout
+| Path | Responsibility |
+| --- | --- |
+| src/core | App initialization, game registry, settings persistence, logger and lifecycle cleanup |
+| src/ui | Shared window shell, theme, component helpers, status HUD, standalone migration notice |
+| src/games/mm2 | Existing MM2 defaults, behavior and game UI |
+| src/games/template | Inert adapter example, not part of distribution |
+| src/shared | Reserved for independently extracted and tested shared utilities |
+| tests | Isolated native Vector3 test fixture for owned Studio places |
+| scripts | Deterministic assembly and distribution verification |
+| dist | Generated public entry point |
 
-```text
-Drift/
-  src/
-    main.lua
-    core/
-      App.lua
-      GameRegistry.lua
-      Config.lua
-      Lifecycle.lua
-      Logger.lua
-      Version.lua
-    ui/
-      Theme.lua
-      Window.lua
-      Components.lua
-      Notifications.lua
-      StatusHUD.lua
-    games/
-      mm2/
-        Game.lua
-        Settings.lua
-        UI.lua
-      template/
-        Game.lua
-    shared/
-      Math.lua
-      Events.lua
-  tests/
-  scripts/
-  dist/
-    Drift.lua
-  docs/
-    ARCHITECTURE.md
-  README.md
-  CHANGELOG.md
-```
+## Future adapters
 
-Each game owns its own authorized game-specific implementations and tests, rather than introducing game-specific dependencies into the core.
+The registry permits only the existing MM2 place. Adding another experience will require a real adapter implementation and dispatch, separate game-specific configuration, and authorized testing. The template is not activated by the current registry.
 
-## Module contract
+## Safety and release ordering
 
-A game adapter declares supported place IDs, defaults, a module ID, and lifecycle methods for initialization and shutdown. The core supplies shared UI, configuration, logging, and cleanup services. Unsupported games must not initialize game-specific code. Game modules should be inert until explicitly initialized.
+Keep the existing per-account settings path and lifecycle cleanup contracts. Build and verify the new distribution first, then modify the legacy compatibility entry point. Never embed credentials or private webhook URLs. The migration notice downloads only the fixed new distribution URL on explicit Continue and supports retries when loading fails.
 
-Use separate namespaces for shared preferences and game-specific preferences. Preserve existing per-account settings through a validated, non-destructive migration. Cancel active tasks and dispose of event connections on shutdown. Never store credentials or webhook secrets in the repository.
-
-## Release strategy
-
-Develop against local source modules and produce a deterministic, single-file release artifact from a pinned source revision. Validate the bundled artifact before publishing it. Keep version information in one authoritative source and preserve existing entry points during migration.
-
-## Migration
-
-1. Wait for the existing V2.7.0 work on FisherScripts to finish.
-2. Record the exact source commit and establish a baseline in the new repository.
-3. Extract shared UI, configuration, and lifecycle modules incrementally, validating behavior after each step.
-4. Move game-specific code behind the game adapter interface.
-5. Verify the build artifact and settings migration with authorized test environments.
-6. Update the legacy entry point only after explicitly verifying the new release.
-
-This document is a design proposal, not an implementation or a tested release.
+Baseline: FisherScripts commit 8dd4b1684a339cb587400cbe10915875efba75f4 (V2.7.0).

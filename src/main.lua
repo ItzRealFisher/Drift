@@ -1,0 +1,11 @@
+-- Drift V@DRIFT_VERSION@ | Christmas SnowToken detector | Target search and Fisher Yeet integration
+-- Full standalone replacement. Starts OFF.
+-- Only run in the official MM2 main place, including its private servers.
+-- @include core/GameRegistry.lua
+-- @include core/App.lua
+-- @include games/mm2/Settings.lua
+-- @include core/Config.lua
+-- @include core/Logger.lua
+-- @include games/mm2/Game.lua
+-- @include ui/Window.lua
+-- @include core/Lifecycle.lua
