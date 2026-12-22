@@ -458,7 +458,10 @@ table.insert(B.Connections,P:GetAttributeChangedSignal("Alive"):Connect(function
 end))
 table.insert(B.Connections,P:GetAttributeChangedSignal("Role"):Connect(function()
  local role=roleOf(P)
- if role=="dead" or role=="lobby" or role=="spectator" then endRound("Role="..role) end
+ if role=="dead" or role=="lobby" or role=="spectator" then endRound("Role="..role)
+ elseif B.Enabled and (role=="innocent" or role=="sheriff" or role=="hero" or role=="murderer") then
+  log("ROUND_ROLE_ASSIGNED",role.." (role phase, before coin readiness)")
+ end
 end))
 -- These outcome tokens were observed in MM2's normal round-result log output.
 -- Require the boolean + role + outcome format, not arbitrary text containing a token.
@@ -1536,8 +1539,16 @@ do
   if top==B.EndedMap and not B.EndedLeftMap then return nil end
   local base=top:FindFirstChild("Base")
   local coins=top:FindFirstChild("CoinContainer")
-  if not coins and not (base and base:FindFirstChild("Map")) then return nil end
   if not insideMap(top,root) then return nil end
+  -- Before coins replicate, a map may have neither CoinContainer nor Base.Map.
+  -- Accept a supported floor in a substantial non-lobby model only during the
+  -- assigned-role startup phase; all escape steps still validate ground and bounds.
+  if not coins and not (base and base:FindFirstChild("Map")) then
+   local ok,box,size=pcall(function() return top:GetBoundingBox() end)
+   if not ok or size.X<16 or size.Z<16 then return nil end
+   local pos=box:PointToObjectSpace(root.Position)
+   if math.abs(pos.X)>size.X/2 or math.abs(pos.Z)>size.Z/2 or math.abs(pos.Y)>size.Y/2+5 then return nil end
+  end
   return top,coins
  end
  B.ClearStartupSafety=clear
@@ -1554,9 +1565,9 @@ do
    if now<nextScan then return false end
    nextScan=now+.3
    local map,holder=startupMap(r)
-   if not map then status("Awaiting verified map");return false end
+   if not map then status("Roles assigned - awaiting verified map");return false end
    state={Map=map,Holder=holder,Character=ch,Serial=B.Serial,NextPlan=0}
-   status("Countdown map: "..map.Name..(holder and " (coins ready)" or " (geometry only)"))
+   status("Role phase: "..map.Name..(holder and " (container present)" or " (geometry only)"))
   else
    state.Holder=state.Map:FindFirstChild("CoinContainer")
   end
@@ -1648,6 +1659,12 @@ do
   return true
  end
 end
+-- Collection starts on a visible token, not merely an empty container.
+function B.HasStartingCoin(holder)
+ if not holder then return false end
+ for _,coin in ipairs(holder:GetChildren()) do if coinOK(coin,holder) then return true end end
+ return false
+end
 -- Independent round / bag monitor
  task.spawn(function()
  local lastHolder=nil;local lastBag=0;local lastMap=0;local lowSamples=0
@@ -1684,9 +1701,10 @@ end
     lastMap=os.clock()
     local map,holder
     if B.Round and B.Map and B.Coins and B.Coins.Parent==B.Map and B.Coins:IsDescendantOf(WS) then map,holder=B.Map,B.Coins else map,holder=findMap(root) end
-    if holder then
+    if holder and (B.Round or B.HasStartingCoin(holder)) then
      B.MissingAt=nil
      if not B.Round or lastHolder~=holder then
+      log("ROUND_COINS_READY",map.Name.." (collection phase)")
       B.Round=true;lastHolder=holder;B.Map=map;B.Coins=holder;lowSamples=0;resetRound("Map entered "..map.Name)
       B.Stats.RoundsStarted=(B.Stats.RoundsStarted or 0)+1
      else B.Map=map;B.Coins=holder end

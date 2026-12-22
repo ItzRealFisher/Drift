@@ -1,4 +1,4 @@
--- Drift V2.7.5 | Christmas SnowToken detector | Target search and Fisher Yeet integration
+-- Drift V2.7.6 | Christmas SnowToken detector | Target search and Fisher Yeet integration
 -- Full standalone replacement. Starts OFF.
 -- Only run in the official MM2 main place, including its private servers.
 -- Only the MM2 adapter is registered in this release.
@@ -28,7 +28,7 @@ local PG=P:WaitForChild("PlayerGui")
 local C={FlingHorizontalLimit=52,FlingUpwardLimit=78,FlingAngularLimit=18,FlySpeed=36,FlyTimeout=15,FlyStallSeconds=1.35,FlyProgress=.55,FlyArrivalRadius=.65,FlyArrivalWait=.65,FlyAltitudeTolerance=1.25,FlyRouteMargin=1.5,CollectRadius=1.1,RetargetRadius=24,RetargetInterval=.10,RetargetCooldown=.35,WaypointRadius=1.2,SteerRate=22,StuckSeconds=2.6,MoveThreshold=.65,RecoverySeconds=2.4,RecoveryJumpLimit=2,JumpCooldown=.95,TargetTimeout=30,SurvivalTimeout=20,PathInterval=.25,PathComputeTimeout=3,PickupWait=.65,FailedCoinTTL=20,FailedPointTTL=20,MaxAttempts=5,MaxDistance=165,ScanRadius=75,ScanSpacing=14,ScanLimit=110,DangerRadius=14,KnifeRadius=45,ThreatClearance=28,EvadeRadius=28,EvadeExitRadius=35,MapGrace=2.5}
 local B={Alive=true,Enabled=false,AutoVote=false,MultiVote=false,PreferredMaps="",KnownMaps={},MapCatalogRevision=0,VoteBusy=false,VoteStatus="Waiting for voting",VoteOptions={},MovementMode="WALK",Flight=nil,ShowPath=true,GunESP=false,AutoGrabGun=false,RoleESP=false,ShowNames=true,ShowHighlights=true,AvoidMurderer=true,StartupSafety=true,AvoidWhitelist=true,ProtectedPlayers={},AvoidRadius=18,AutoResetFull=false,AutoResetEnd=false,ResetTimerStatus="Timer not detected",EquipFull=true,LowPerformance=false,ManualNoclip=false,NoclipKey="E",PreviewKey="X",WalkOverride=false,JumpOverride=false,WalkSpeed=16,JumpPower=50,AimEnabled=false,AimKey="Q",AimStatus="Ready",CrosshairEnabled=false,CrosshairMode="Center",CrosshairColor="White",CrosshairSize=8,CrosshairGap=4,FovOverride=false,CombatFov=70,ToggleKey="RightShift",FloatX=.95,FloatY=.5,HudEnabled=true,HudX=.78,HudY=.06,HudW=248,HudH=205,AntiAFK=true,AntiFling=true,LastFlingLog=-math.huge,AfkPulses=0,AfkLastAttempt=-math.huge,AfkError=nil,Mode="IDLE",Status="Ready",Serial=0,Map=nil,Coins=nil,Round=false,MissingAt=nil,Full=false,Count=nil,BagInfo="Unknown",BadCoins={},BadPoints={},Points={},Scanned=nil,Scanning=false,ScanSerial=0,LastPath=0,PathBusy=false,Desired=Vector3.zero,Moving=false,LastDangerCheck=0,Danger=nil,LastDangerChange=0,Logs={},Connections={},Stats={Routes=0,Rejected=0,Reached=0,Lost=0,Stuck=0,Repath=0,Survival=0,Resets=0},Gui=nil,Visuals=nil}
 G.DriftFarm=B;G.FisherCandyFarm=B
-local fname="Drift/Movement_V275_"..os.time()..".txt"
+local fname="Drift/Movement_V276_"..os.time()..".txt"
 if type(makefolder)=="function" then pcall(function() if type(isfolder)~="function" or not isfolder("Drift") then makefolder("Drift") end end) end
 -- Per-account preferences. Collection always starts disabled.
 local HttpService=game:GetService("HttpService")
@@ -146,7 +146,7 @@ local function log(tag,info)
  local s=("[%.2f] %s %s"):format(os.clock(),tag,tostring(info or ""))
  table.insert(B.Logs,s)
  if #B.Logs>6000 then table.remove(B.Logs,1) end
- if tag=="ERROR" or tag=="MODE_CHANGE" or tag=="BAG_FULL" or tag=="AFK_PULSE" or tag=="AFK_ERROR" or tag=="STARTUP_STATE" then print("[Drift V2.7.5]",s) end
+ if tag=="ERROR" or tag=="MODE_CHANGE" or tag=="BAG_FULL" or tag=="AFK_PULSE" or tag=="AFK_ERROR" or tag=="STARTUP_STATE" then print("[Drift V2.7.6]",s) end
 end
 local function save()
  if type(writefile)=="function" then pcall(function() writefile(fname,table.concat(B.Logs,"\n")) end) end
@@ -407,7 +407,7 @@ local function halt()
 end
 -- The working test used BindToRenderStep AFTER the default character controller.
 -- All steering commands are applied here; navigation only updates B.Desired.
-local bindName="DriftSteerV275"
+local bindName="DriftSteerV276"
 RS:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,function()
  if not B.Alive then return end
  if B.Handoff and (os.clock()>B.Handoff.Expires or B.Serial~=B.Handoff.Serial or not B.Enabled) then halt() end
@@ -426,7 +426,7 @@ local function mode(name,why)
  if B.Mode==name then return end
  B.Serial+=1;halt();B.Mode=name;log("MODE_CHANGE",name.." "..tostring(why))
 end
-local visuals=Instance.new("Folder");visuals.Name="DriftV275Visuals";visuals.Parent=WS;B.Visuals=visuals
+local visuals=Instance.new("Folder");visuals.Name="DriftV276Visuals";visuals.Parent=WS;B.Visuals=visuals
 local function clearVisual() visuals:ClearAllChildren() end
 local function draw(points,survival)
  clearVisual();if not B.ShowPath or B.LowPerformance then return end
@@ -611,7 +611,10 @@ table.insert(B.Connections,P:GetAttributeChangedSignal("Alive"):Connect(function
 end))
 table.insert(B.Connections,P:GetAttributeChangedSignal("Role"):Connect(function()
  local role=roleOf(P)
- if role=="dead" or role=="lobby" or role=="spectator" then endRound("Role="..role) end
+ if role=="dead" or role=="lobby" or role=="spectator" then endRound("Role="..role)
+ elseif B.Enabled and (role=="innocent" or role=="sheriff" or role=="hero" or role=="murderer") then
+  log("ROUND_ROLE_ASSIGNED",role.." (role phase, before coin readiness)")
+ end
 end))
 -- These outcome tokens were observed in MM2's normal round-result log output.
 -- Require the boolean + role + outcome format, not arbitrary text containing a token.
@@ -1689,8 +1692,16 @@ do
   if top==B.EndedMap and not B.EndedLeftMap then return nil end
   local base=top:FindFirstChild("Base")
   local coins=top:FindFirstChild("CoinContainer")
-  if not coins and not (base and base:FindFirstChild("Map")) then return nil end
   if not insideMap(top,root) then return nil end
+  -- Before coins replicate, a map may have neither CoinContainer nor Base.Map.
+  -- Accept a supported floor in a substantial non-lobby model only during the
+  -- assigned-role startup phase; all escape steps still validate ground and bounds.
+  if not coins and not (base and base:FindFirstChild("Map")) then
+   local ok,box,size=pcall(function() return top:GetBoundingBox() end)
+   if not ok or size.X<16 or size.Z<16 then return nil end
+   local pos=box:PointToObjectSpace(root.Position)
+   if math.abs(pos.X)>size.X/2 or math.abs(pos.Z)>size.Z/2 or math.abs(pos.Y)>size.Y/2+5 then return nil end
+  end
   return top,coins
  end
  B.ClearStartupSafety=clear
@@ -1707,9 +1718,9 @@ do
    if now<nextScan then return false end
    nextScan=now+.3
    local map,holder=startupMap(r)
-   if not map then status("Awaiting verified map");return false end
+   if not map then status("Roles assigned - awaiting verified map");return false end
    state={Map=map,Holder=holder,Character=ch,Serial=B.Serial,NextPlan=0}
-   status("Countdown map: "..map.Name..(holder and " (coins ready)" or " (geometry only)"))
+   status("Role phase: "..map.Name..(holder and " (container present)" or " (geometry only)"))
   else
    state.Holder=state.Map:FindFirstChild("CoinContainer")
   end
@@ -1801,6 +1812,12 @@ do
   return true
  end
 end
+-- Collection starts on a visible token, not merely an empty container.
+function B.HasStartingCoin(holder)
+ if not holder then return false end
+ for _,coin in ipairs(holder:GetChildren()) do if coinOK(coin,holder) then return true end end
+ return false
+end
 -- Independent round / bag monitor
  task.spawn(function()
  local lastHolder=nil;local lastBag=0;local lastMap=0;local lowSamples=0
@@ -1837,9 +1854,10 @@ end
     lastMap=os.clock()
     local map,holder
     if B.Round and B.Map and B.Coins and B.Coins.Parent==B.Map and B.Coins:IsDescendantOf(WS) then map,holder=B.Map,B.Coins else map,holder=findMap(root) end
-    if holder then
+    if holder and (B.Round or B.HasStartingCoin(holder)) then
      B.MissingAt=nil
      if not B.Round or lastHolder~=holder then
+      log("ROUND_COINS_READY",map.Name.." (collection phase)")
       B.Round=true;lastHolder=holder;B.Map=map;B.Coins=holder;lowSamples=0;resetRound("Map entered "..map.Name)
       B.Stats.RoundsStarted=(B.Stats.RoundsStarted or 0)+1
      else B.Map=map;B.Coins=holder end
@@ -2449,7 +2467,7 @@ end))
 -- One-shot camera alignment uses normal Tool activation only.
 -- No persistent camera lock, remote interception or through-wall firing.
 do
- local shotBind="DriftVisibleShotV275"
+ local shotBind="DriftVisibleShotV276"
  local function status(message)
   B.AimStatus=message
   log("VISIBLE_SHOT",message)
@@ -2557,7 +2575,7 @@ local function buildGUI()
    AutoButtonColor=false,BackgroundColor3=color or theme.surface,BorderSizePixel=0,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h)})
   round(b,8);return b
  end
- local gui=new("ScreenGui",nil,{Name="DriftV275",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=1000000,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+ local gui=new("ScreenGui",nil,{Name="DriftV276",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=1000000,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
  -- Prefer the executor's overlay layer; ordinary PlayerGui remains a fallback.
  local parent
  if type(gethui)=="function" then
@@ -2583,7 +2601,7 @@ local function buildGUI()
  emblem.TextXAlignment=Enum.TextXAlignment.Center
  local logo=label(sidebar,"DRIFT",12,54,136,31,24,theme.white,Enum.Font.GothamBlack)
  logo.TextXAlignment=Enum.TextXAlignment.Center
- label(sidebar,"v2.7.5",20,405,125,22,12,theme.muted)
+ label(sidebar,"v2.7.6",20,405,125,22,12,theme.muted)
  local main=new("Frame",panel,{Position=UDim2.fromOffset(160,0),Size=UDim2.fromOffset(520,440),BackgroundTransparency=1})
  local title=label(main,"Farm",20,14,160,42,27,theme.white,Enum.Font.GothamBold)
  title.Active=true;logo.Active=true;emblem.Active=true
@@ -3367,7 +3385,7 @@ local function buildGUI()
   end
   local header=hudText(hud,"Header","≈ DRIFT",.055,.025,.59,.13,Enum.TextXAlignment.Left,theme.accent,20)
   header.Font=Enum.Font.GothamBold;header.Active=true
-  hudText(hud,"Version","v2.7.5",.65,.025,.29,.13,Enum.TextXAlignment.Right,theme.muted,12)
+  hudText(hud,"Version","v2.7.6",.65,.025,.29,.13,Enum.TextXAlignment.Right,theme.muted,12)
   new("Frame",hud,{Position=UDim2.fromScale(.05,.17),Size=UDim2.new(.90,0,0,1),BackgroundColor3=theme.line,BorderSizePixel=0,ZIndex=31})
   local values={}
   for i,name in ipairs({"Noclip","Auto Farm","Aim Assist","Anti-Fling","Players"}) do
@@ -3577,7 +3595,7 @@ function B:Destroy()
  self.Serial+=1;self.ScanSerial+=1;setManualNoclip(false);halt();restoreCharacterCollisions();restorePlayerOverrides()
  pcall(function() RS:UnbindFromRenderStep(bindName) end)
  for _,c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
- log("SHUTDOWN","V2.7.5 stopped");save();saveSettings()
+ log("SHUTDOWN","V2.7.6 stopped");save();saveSettings()
  clearRoleESP();clearGunESP()
  if self.Visuals then self.Visuals:Destroy() end
  if self.HudGui then self.HudGui:Destroy() end
@@ -3585,6 +3603,6 @@ function B:Destroy()
  if G.DriftFarm==self then G.DriftFarm=nil end
  if G.FisherCandyFarm==self then G.FisherCandyFarm=nil end
 end
-log("BOT_START","V2.7.5 ready; starts OFF; steering priority Character+1")
-print("[Drift V2.7.5] Ready; enable AUTO COLLECT in the GUI")
-print("[Drift V2.7.5] Log:",fname)
+log("BOT_START","V2.7.6 ready; starts OFF; steering priority Character+1")
+print("[Drift V2.7.6] Ready; enable AUTO COLLECT in the GUI")
+print("[Drift V2.7.6] Log:",fname)

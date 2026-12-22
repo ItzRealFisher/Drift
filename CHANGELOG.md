@@ -1,5 +1,12 @@
 # Changelog
 
+## V2.7.6 — Round startup phase separation
+
+- Treat assigned roles and first available snow token as separate startup and collection phases.
+- Keep startup safety active when the coin container is absent or empty; improve verified map geometry recognition before coins appear.
+- Added phase diagnostics for role assignment and coin readiness. Existing supported-route and lobby checks remain active.
+- Live timing and geometry validation still require in-game testing.
+
 ## V2.7.5 — Target picker UI
 
 - Replaced the permanently cramped player list with a searchable dropdown that uses the Target page while expanded.
