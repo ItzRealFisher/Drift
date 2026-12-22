@@ -1385,40 +1385,52 @@ local function selectEscape(root,s)
 end
 function B.RunEscape(root,s)
  halt()
- B.Status="Avoiding murderer"
+ local air=B.IsAirMode(B.MovementMode)
+ B.Status=air and "Avoiding murderer (flight)" or "Avoiding murderer"
  local _,actualRoot=character()
- if actualRoot then root=actualRoot end
+ if not actualRoot or not live(s) then return end
+ root=actualRoot
  local target,escapePoints=selectEscape(root,s)
  if target and live(s) then
-  log("EVADE","Moving away before collecting")
+  log("EVADE",air and "Flight escape selected" or "Walking escape selected")
   local ok,result=pcall(function()
-   if B.IsAirMode(B.MovementMode) and #escapePoints==2 then
+   -- Air modes must never enter the walking follower during avoidance.
+   if air then
     local started=os.clock()
+    local index=2
+    local elevation=root.Position.Y
+    draw(escapePoints,true)
     while live(s) and B.Mode=="COLLECT" and B.IsAirMode(B.MovementMode) and os.clock()-started<3 do
      local dt=RS.Heartbeat:Wait()
-     if not live(s) or B.Mode~="COLLECT" then halt();return "CANCELLED" end
+     if not live(s) or B.Mode~="COLLECT" or not B.IsAirMode(B.MovementMode) then return "CANCELLED" end
      local _,r=character()
-     if not r then halt();return "NO_CHARACTER" end
+     if not r then return "NO_CHARACTER" end
      local evading,threat=B.NeedsEvade(r)
-     if not evading or not threat then halt();return "SAFE" end
-     if dist(r.Position,target)<1.25 or (target-threat.Position).Magnitude<threat.Distance+.3 then halt();return "REPLAN" end
-     if not B.EscapeFlightStep(B.Map,B.Coins,target,dt) then
-      halt()
-      -- Replan from the actual position rather than walking a stale path.
-      local _,actual=character()
-      if not actual or not live(s) then return "CANCELLED" end
-      local nextTarget,nextPoints=selectEscape(actual,s)
-      if not nextTarget then return "NO_ROUTE" end
-      return follow(nextPoints,nextTarget,s,{Survival=true,Evade=true})
+     if not evading or not threat then return "SAFE" end
+     if dist(r.Position,target)<1.25 or (target-threat.Position).Magnitude<threat.Distance+.3 then return "REPLAN" end
+     -- Pathfinding points can be at floor height; preserve the verified
+     -- escape altitude and let the existing flight step validate each segment.
+     local waypoint=escapePoints[index]
+     while waypoint and flat(waypoint.Position-r.Position).Magnitude<.45 do
+      index+=1;waypoint=escapePoints[index]
+     end
+     if not waypoint then return "REPLAN" end
+     local goal=Vector3.new(waypoint.Position.X,elevation,waypoint.Position.Z)
+     if not stepSafe(r,goal) then return "UNSAFE_FLIGHT_SEGMENT" end
+     if not B.EscapeFlightStep(B.Map,B.Coins,goal,dt) then
+      log("EVADE_FLIGHT_BLOCKED","Flight step rejected; replanning without walking")
+      return "FLIGHT_BLOCKED"
      end
     end
-    halt();return "REPLAN"
+    return "REPLAN"
    end
    return follow(escapePoints,target,s,{Survival=true,Evade=true})
   end)
+  if air then halt() end
   if ok then log("EVADE_END",result) else halt();log("ERROR",result) end
   clearVisual()
- else B.Status="Murderer nearby - no safe route";task.wait(.12) end
+  if air and ok and (result=="FLIGHT_BLOCKED" or result=="UNSAFE_FLIGHT_SEGMENT") then task.wait(.1) end
+ else B.Status=air and "Murderer nearby - no safe flight route" or "Murderer nearby - no safe route";task.wait(.12) end
 end
 -- Auto reset is optional, once per character. Timer reset needs a verified countdown.
 do
@@ -1621,6 +1633,11 @@ do
    if B.EscapeFlightStep(state.Map,state.Holder,state.Goal,dt) then
     B.StartupMoving=true;B.Status="Avoiding murderer (flight)";status(B.Status);return true
    end
+   -- Retry a verified flight route rather than silently walking during countdown.
+   state.Goal=nil;state.NextPlan=now;state.LastFlightAt=nil
+   if B.Flight and B.Flight.Escape then restoreFlight() end
+   B.StartupMoving=false;B.Moving=false;B.Desired=Vector3.zero
+   status("Murderer nearby - no safe startup flight route");return false
   end
   state.LastFlightAt=nil
   if B.Flight and B.Flight.Escape then restoreFlight() end

@@ -1,5 +1,11 @@
 # Changelog
 
+## V2.7.2 — Avoidance movement fix
+
+- Keep air-mode murderer avoidance on the flight controller, including multi-waypoint escapes and countdown avoidance.
+- Replan blocked escape flight instead of falling back to walking; existing floor, collision and map checks remain active.
+- Walking modes retain their existing escape follower. Live physics testing remains pending.
+
 ## V2.7.1 — Dedicated repository migration
 
 - Published a standalone distribution in the dedicated Drift repository.

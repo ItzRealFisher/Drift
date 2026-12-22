@@ -1,6 +1,6 @@
 # Drift
 
-Drift V2.7.1 lives in this dedicated repository. The migration preserves the V2.7.0 application and its per-account settings.
+Drift V2.7.2 lives in this dedicated repository. Existing per-account settings are preserved.
 
 ## Public entry point
 
@@ -23,4 +23,4 @@ The release preserves the original game restriction. Additional game adapters ar
 
 ## Settings and testing
 
-Existing account settings remain at `Drift/Settings_<UserId>.json`. The migration does not rename or reset them. This release preserves the application logic from V2.7.0 apart from the version identifiers, registry check and migration-notice cleanup hook. Roblox client integration and executor-specific clipboard behavior still require testing.
+Existing account settings remain at `Drift/Settings_<UserId>.json`. The migration does not rename or reset them. V2.7.2 keeps flight-mode avoidance on the flight controller rather than falling back to walking. If no supported escape route is available, it replans. Roblox client integration and executor-specific clipboard behavior still require testing.
